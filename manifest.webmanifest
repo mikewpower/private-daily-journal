@@ -1,0 +1,11 @@
+{
+  "name": "Private Journal",
+  "short_name": "Journal",
+  "description": "A private, encrypted daily journal.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f6",
+  "theme_color": "#17212b",
+  "icons": []
+}

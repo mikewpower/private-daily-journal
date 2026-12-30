@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#17212b">
+  <meta name="description" content="A private, encrypted daily journal.">
+  <title>Private Journal</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="mark">✦</span><div><strong>Private Journal</strong><small>Your thoughts. Your space.</small></div></div>
+      <button id="signout" class="quiet hidden">Sign out</button>
+    </header>
+
+    <section id="authView" class="panel auth-panel">
+      <p class="eyebrow">A PRIVATE PLACE TO WRITE</p>
+      <h1>Welcome to your journal.</h1>
+      <p class="muted">Sign in to sync your encrypted journal across your devices.</p>
+      <label>Email address<input id="email" type="email" autocomplete="username" placeholder="you@example.com"></label>
+      <label>Account password<input id="accountPassword" type="password" autocomplete="current-password" placeholder="Your account password"></label>
+      <div class="actions"><button id="login">Sign in</button><button id="signup" class="secondary">Create account</button></div>
+      <p class="fine">Your account password signs you in. A separate vault password encrypts your journal.</p>
+    </section>
+
+    <section id="vaultView" class="panel hidden">
+      <p class="eyebrow">DEVICE ENCRYPTION</p>
+      <h1 id="vaultHeading">Unlock your journal</h1>
+      <p class="muted">Your vault password encrypts and decrypts entries on this device. It is never uploaded.</p>
+      <label>Vault password<input id="vaultPassword" type="password" autocomplete="current-password" placeholder="Enter your private vault password"></label>
+      <div class="actions"><button id="unlock">Unlock journal</button></div>
+      <p class="fine">If this is a new account, choose a strong vault password and keep it somewhere safe. It cannot be reset by the service.</p>
+    </section>
+
+    <section id="journalView" class="hidden">
+      <div class="welcome">
+        <div><p class="eyebrow">YOUR PRIVATE JOURNAL</p><h1 id="todayHeading">Today</h1><p class="muted">A little space to collect your thoughts.</p></div>
+        <button id="newEntry">＋ New entry</button>
+      </div>
+      <div class="journal-grid">
+        <section class="panel editor">
+          <div class="editor-head"><h2 id="editorHeading">Today's entry</h2><span id="saveStatus" class="status">Encrypted</span></div>
+          <label>Date<input id="entryDate" type="date"></label>
+          <label>Title<input id="entryTitle" maxlength="140" placeholder="Give today a title (optional)"></label>
+          <label>How are you feeling?
+            <select id="mood"><option value="">Choose a mood (optional)</option><option>Great</option><option>Good</option><option>Okay</option><option>Low</option><option>Stressed</option><option>Grateful</option><option>Reflective</option></select>
+          </label>
+          <label>Your thoughts<textarea id="entryBody" rows="13" placeholder="What happened today? What is on your mind?"></textarea></label>
+          <div class="actions"><button id="saveEntry">Save encrypted entry</button><button id="deleteEntry" class="danger secondary">Delete</button></div>
+          <p class="fine">Entries are encrypted in your browser before synchronization.</p>
+        </section>
+        <aside class="panel archive">
+          <div class="archive-head"><h2>Journal archive</h2><button id="refresh" class="quiet">Refresh</button></div>
+          <p class="muted small">Select a date to open an entry.</p>
+          <div id="entryList" class="entry-list"><p class="muted">Your entries will appear here.</p></div>
+          <div class="backup"><h3>Your backup</h3><p class="fine">Export an encrypted backup file to keep a copy outside the service.</p><button id="exportBackup" class="secondary full">Export encrypted backup</button><label class="import-label">Restore backup<input id="importBackup" type="file" accept=".json,application/json"></label></div>
+        </aside>
+      </div>
+    </section>
+    <footer>Private Journal · Encrypted on your device</footer>
+    <div id="notice" role="status" aria-live="polite"></div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
