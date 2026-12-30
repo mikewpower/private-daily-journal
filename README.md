@@ -55,4 +55,4 @@ Because the browser app contains the Supabase public/anon key, do not treat the 
 - Encrypted cloud synchronization.
 - Encrypted backup export and restore.
 - Responsive layout for desktop and mobile.
-Private Daily Journal - Version 1.0
+Private Daily Journal - Version 2.0
