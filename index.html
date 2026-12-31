@@ -10,8 +10,8 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./styles.css?v=2.0.0">
-<script defer src="./app.js?v=2.0.0"></script>
+<link rel="stylesheet" href="./styles.css?v=2.1.0">
+<script defer src="./app.js?v=2.1.0"></script>
 </head>
 <body>
 <header class="topbar">
@@ -37,10 +37,11 @@
   </form>
 </section>
 <section id="journalView" class="hidden">
+  <div class="mobile-sync mobile-only" id="mobileSyncBadge" role="status"><span class="dot"></span><span id="mobileSyncText">Synced</span></div>
   <div class="welcome"><div><span class="kicker" id="todayLabel"></span><h1>My journal<span class="accent">.</span></h1><p>A little space to collect your thoughts.</p></div><button id="newEntry" class="primary">+ New entry</button></div>
   <div class="layout">
     <aside class="archive panel">
-      <div class="section-head"><h2>Entries</h2><button id="refresh" class="quiet">Refresh</button></div>
+      <div class="section-head"><h2>Entries</h2><div class="archive-actions"><button id="refresh" class="quiet">Refresh</button><button id="archiveNewEntry" type="button" class="primary mobile-only">+ New</button></div></div>
       <label class="search-label" for="search">Search entries</label><input id="search" type="search" placeholder="Search title, mood, or notes">
       <div class="archive-filter"><label for="dateFilter">Filter by date</label><input id="dateFilter" type="date"><button id="clearFilter" class="quiet">Clear</button></div>
       <p id="entryCount" class="fine count"></p>
@@ -61,7 +62,13 @@
   <section class="tools panel"><div><h2>Backups & privacy</h2><p class="fine">Download an encrypted copy of your entries. Restoring merges missing entries by ID; nothing is overwritten.</p></div><div class="actions"><button id="exportBackup" class="secondary">Export encrypted backup</button><label class="secondary file-button" for="importBackup">Restore backup<input id="importBackup" type="file" accept=".json,application/json"></label></div><p class="fine">Vault locks after 5 minutes of inactivity. Journal data is not saved unencrypted to browser storage. Dates and record timestamps remain visible to the database.</p></section>
 </section>
 </main>
-<footer>Private Daily Journal <span>·</span> Version 2.0 <span>·</span> <span>Encrypted locally</span></footer>
+<nav id="mobileNav" class="mobile-nav hidden" aria-label="Journal navigation">
+  <button type="button" id="navWrite" aria-pressed="true">Write</button>
+  <button type="button" id="navEntries" aria-pressed="false">Entries</button>
+  <button type="button" id="navBackups" aria-pressed="false">Backups</button>
+  <button type="button" id="mobileSave" class="primary">Save</button>
+</nav>
+<footer>Private Daily Journal <span>·</span> Version 2.1 <span>·</span> <span>Encrypted locally</span></footer>
 <div id="notice" role="alert" class="notice hidden"></div>
 </body>
 </html>

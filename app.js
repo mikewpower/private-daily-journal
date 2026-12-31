@@ -19,7 +19,7 @@ function notify(message, duration=5500) { clearTimeout(noticeTimer); text("notic
 function localDate(d=new Date()) { return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"); }
 function prettyDate(s) { return new Date(s+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"}); }
 function timeLabel(s) { return s ? new Date(s).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}) : ""; }
-function setSync(message, state="ok") { text("syncText",message); $("syncBadge").dataset.state=state; }
+function setSync(message, state="ok") { text("syncText",message); text("mobileSyncText",message); $("syncBadge").dataset.state=state; $("mobileSyncBadge").dataset.state=state; }
 function status(message,state="ok") { text("saveStatus",message); $("saveStatus").dataset.state=state; }
 function checkEpoch(g) { if(g!==epoch) throw new Error("Journal was locked or signed out."); }
 function validDate(s) { return typeof s==="string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s+"T00:00:00Z")) && new Date(s+"T00:00:00Z").toISOString().slice(0,10)===s; }
@@ -136,7 +136,7 @@ async function verifyVault(p,g) {
 }
 function setBusy(value) {
   busy=value;
-  for(const id of ["login","unlock","signout","lock","newEntry","refresh","saveEntry","deleteEntry","reloadEntry","saveCopy","exportBackup","importBackup","photos","entryTitle","entryBody","entryDate","mood"]) $(id).disabled=value;
+  for(const id of ["login","unlock","signout","lock","newEntry","archiveNewEntry","refresh","saveEntry","mobileSave","deleteEntry","reloadEntry","saveCopy","exportBackup","importBackup","photos","entryTitle","entryBody","entryDate","mood"]) $(id).disabled=value;
   for(const b of $("photoList").querySelectorAll("button"))b.disabled=value;
   if(!value) { $("deleteEntry").disabled=!activeId; $("photos").disabled=photos.length>=MAX_PHOTOS; }
 }
@@ -147,9 +147,20 @@ async function action(fn,label) {
   catch(e) {notify(label+": "+e.message,8500); if(unlocked&&dirty) status("Unsaved","error");}
   finally {setBusy(false); if(lockPending&&unlocked) {lockPending=false; void lockVault(true);} }
 }
+// Mobile navigation is presentation-only: switching tabs preserves the live draft.
+function setMobilePane(pane,scroll=false) {
+  if(!["write","entries","backups"].includes(pane))return;
+  document.body.dataset.mobilePane=pane;
+  for(const [id,key] of [["navWrite","write"],["navEntries","entries"],["navBackups","backups"]]) {
+    $(id).setAttribute("aria-pressed",String(pane===key));
+  }
+  if(scroll&&window.matchMedia?.("(max-width: 800px)")?.matches)window.scrollTo({top:0,behavior:"auto"});
+}
 function setView(view) {
   show("authView",view==="auth");show("vaultView",view==="vault");show("journalView",view==="journal");
   show("signout",view!=="auth");show("lock",view==="journal");show("syncBadge",view==="journal");
+  show("mobileNav",view==="journal"); document.body.dataset.journalOpen=String(view==="journal");
+  if(view==="journal")setMobilePane("write",true);
 }
 async function signIn() {
   const email=$("email").value.trim(), p=$("accountPassword").value;
@@ -239,7 +250,7 @@ function loadEditor(item) {
 function maybeDiscard() {return !dirty||confirm("Discard unsaved changes to this entry?");}
 function openEntry(id) {
   if(busy||!unlocked||!maybeDiscard())return;
-  const item=cache.get(id);if(!item?.payload){notify("This entry could not be decrypted. It has not been modified.");return;}loadEditor(item);
+  const item=cache.get(id);if(!item?.payload){notify("This entry could not be decrypted. It has not been modified.");return;}loadEditor(item);setMobilePane("write",true);
 }
 function markConflictIfNeeded() {
   conflict=Boolean(activeId&&cache.get(activeId)?.row.updated_at!==activeVersion);
@@ -388,7 +399,13 @@ $("authForm").onsubmit=e=>{e.preventDefault();void action(signIn,"Sign in failed
 $("vaultForm").onsubmit=e=>{e.preventDefault();void action(unlockVault,"Could not unlock");};
 $("lock").onclick=()=>void lockVault();
 $("signout").onclick=()=>void action(signOut,"Sign out");
-$("newEntry").onclick=()=>{if(!busy&&maybeDiscard())clearEditor();};
+function startEntry(){if(!busy&&unlocked&&maybeDiscard()){clearEditor();setMobilePane("write",true);}}
+$("newEntry").onclick=startEntry;
+$("archiveNewEntry").onclick=startEntry;
+$("navWrite").onclick=()=>{if(unlocked)setMobilePane("write",true);};
+$("navEntries").onclick=()=>{if(unlocked)setMobilePane("entries",true);};
+$("navBackups").onclick=()=>{if(unlocked)setMobilePane("backups",true);};
+$("mobileSave").onclick=()=>{if(unlocked&&!busy)void action(()=>saveEntry(),"Save failed");};
 $("refresh").onclick=()=>void action(()=>syncArchive(true),"Refresh failed");
 $("saveEntry").onclick=()=>void action(()=>saveEntry(),"Save failed");
 $("saveCopy").onclick=()=>void action(()=>saveEntry(true),"Could not save copy");
@@ -409,5 +426,17 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)background
 window.addEventListener("online",backgroundSync);
 window.addEventListener("pagehide",()=>{if(unlocked){clearSensitive();setView(session?"vault":"auth");}});
 try { localStorage.removeItem("sb-cbwadpktewferuwesnxr-auth-token"); } catch {}
+// Avoid covering the writing area with the mobile navigation when a keyboard is open.
+function updateKeyboardLayout(){
+  const viewport=window.visualViewport;
+  if(!viewport)return;
+  const target=document.activeElement;
+  const typing=target?.matches?.('textarea,input:not([type="file"]):not([type="date"])');
+  const keyboard=typing&&window.innerHeight-viewport.height>120;
+  document.body.dataset.keyboardOpen=String(Boolean(keyboard));
+}
+window.visualViewport?.addEventListener("resize",updateKeyboardLayout);
+document.addEventListener("focusin",updateKeyboardLayout);
+document.addEventListener("focusout",()=>setTimeout(updateKeyboardLayout,150));
 if("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{});
 setView("auth");
