@@ -1,58 +1,26 @@
-**Configuration:** The project URL and publishable key are already configured in this package. Skip manual key replacement.
+# Private Daily Journal — Version 2.0
 
-# Private Journal — setup guide
+Existing personal journal at https://mikewpower.github.io/private-daily-journal/  
+Existing Supabase project: cbwadpktewferuwesnxr
 
-This is a small installable web journal. Journal entry contents (title, mood, and body) are encrypted in the browser with AES-256-GCM before being sent to Supabase. The encryption key is derived locally from your separate vault password using PBKDF2-HMAC-SHA-256.
+## Features
+- Existing account and vault password, no new account or project.
+- Version 1 AES-256-GCM encryption (PBKDF2-HMAC-SHA-256, 310,000 iterations, random per-entry salt and IV). Existing ciphertext is unchanged by the migration.
+- Same-date entries, archive titles, local creation-time display, moods, local keyword/date search and optional rotating prompts.
+- Automatic archive synchronization every 30 seconds while the app is visible and unlocked; refresh on focus and reconnect. Explicit save uploads an entry; autosync does not mean autosave.
+- Conditional edits and deletes prevent silently overwriting entries updated on another device.
+- Up to three photos per entry, resized to a maximum of 1440 pixels and approximately 350 KB per photo; JPEG conversion removes original file metadata. All photo data is encrypted in the same entry payload.
+- Five-minute inactivity lock, with an encrypted temporary unsaved draft while the tab remains open; saved entries remain in Supabase. Reloading/closing/signing out can lose unsaved drafts. No offline writing/sync.
+- Encrypted backup export and non-overwriting restore by UUID, compatible with original V1 backups. Restore verifies each entry with your vault password, skips existing IDs, and supports retry after interrupted imports. Restore accepts files up to 150 MB.
+- No CDN JavaScript or third-party analytics. Supabase Auth and PostgREST are called using the existing public publishable key and the signed-in user's JWT. Account session is held in memory only; reload requires sign-in. Sign-out targets the current device.
+- Installable app manifest and PNG icons. A service worker retires stale V1 caches without caching decrypted data.
 
-## What is free, and what is not
-The intended setup uses free tiers:
-- Supabase free tier for authentication and encrypted data storage.
-- GitHub Pages for static hosting.
-- Android Chrome's "Add to Home screen" to install it like an app.
+## Before updating
+Read START_HERE.md in the supplied upgrade ZIP. Export an encrypted backup from the old version. Run the migration SQL only in the existing project. Upload all the website files together to the main branch.
 
-These are third-party services, but no paid plan is required for the basic setup. Free-tier limits and terms can change. You need an internet connection for account login and cloud synchronization.
+## Privacy limitations
+Entry contents (title, body, mood and photos) are encrypted. Record IDs, journal dates, creation/update times, account email and ciphertext sizes remain visible to Supabase. The vault password is never transmitted, but a weak password can be guessed offline against stolen ciphertext or the verifier. Use a long unique vault passphrase and store it safely. The app cannot recover a lost vault password.
 
-## 1. Create a Supabase project
-1. Create a project at https://supabase.com/ and choose the free plan.
-2. In Project Settings → API, copy the Project URL and the `anon` / publishable public key.
-3. Open `app.js` and replace `YOUR_SUPABASE_PROJECT_URL` and `YOUR_SUPABASE_ANON_KEY`.
-4. Never use the `service_role` key in this app.
+Trust your device, browser extensions, GitHub account, and the website code: a compromised device or changed application could read data while unlocked. These changes are not a professional security audit. The database owner/service-role can access encrypted records regardless of RLS. Keep the account passwords separate, and never place a service key or a backup in GitHub. Use only the current version on each device, as older versions may omit photos when editing an entry. Do not restore using the old app.
 
-## 2. Create the database table
-1. In Supabase, open SQL Editor.
-2. Paste all contents of `supabase_setup.sql` and run it.
-3. Confirm `journal_entries` exists and Row Level Security is enabled.
-
-## 3. Publish the app on GitHub Pages
-1. Create a private or public GitHub repository (GitHub Pages availability depends on account/repository settings; a public repository is the simplest free option).
-2. Upload the files in this folder to the repository root.
-3. In repository Settings → Pages, choose deployment from the `main` branch and `/ (root)`.
-4. Open the published HTTPS URL.
-
-Because the browser app contains the Supabase public/anon key, do not treat the website source as secret. Database protection comes from Supabase Row Level Security and client-side encryption.
-
-## 4. First use
-1. Open the website and create an account with email and an account password.
-2. Confirm your email if Supabase asks you to.
-3. Sign in, then choose a separate vault password of at least 12 characters.
-4. Use the same vault password on each device to decrypt your entries.
-5. On Android Chrome, open the site menu and choose "Add to Home screen".
-
-## Important security and recovery notes
-- The vault password is never sent to Supabase. A small encrypted verifier is stored so the app can reject an incorrect vault password. If you forget it, entries cannot be decrypted. There is no password reset for the encrypted contents.
-- Keep your vault password in a reputable password manager and keep encrypted backup exports in a safe place.
-- The app currently encrypts entry content, title, and mood. The entry date and basic record metadata remain visible to Supabase.
-- This starter version does not encrypt photos because photo storage and backup need a separate design.
-- The app does not store your vault password or derived key after you sign out. Do not use a shared or untrusted computer.
-- Use a unique account password and vault password. Enable email confirmation in Supabase.
-- This is a starter implementation, not a professionally audited security product. For sensitive use, have the code reviewed before relying on it.
-- Free service quotas and availability are controlled by the providers and may change.
-
-## Current feature set
-- Email/password account sign-in and registration.
-- Separate client-side vault password.
-- Daily entries with title, mood, and body.
-- Encrypted cloud synchronization.
-- Encrypted backup export and restore.
-- Responsive layout for desktop and mobile.
-Private Daily Journal - Version 3.0
+Free plans have provider-controlled quotas and terms; photos and repeated sync use more storage/transfer than text. No new paid service is used. Keep regular encrypted backups on trusted storage.

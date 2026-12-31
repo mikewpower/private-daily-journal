@@ -1,19 +1,7 @@
-self.addEventListener("install", event => {
-    event.waitUntil(self.skipWaiting());
-});
-
-self.addEventListener("activate", event => {
-    event.waitUntil(
-        (async () => {
-            const keys = await caches.keys();
-
-            await Promise.all(
-                keys
-                    .filter(key => key.startsWith("private-journal-"))
-                    .map(key => caches.delete(key))
-            );
-
-            await self.clients.claim();
-        })()
-    );
-});
+// Retire the V1 cache without caching journal data or serving old app versions.
+self.addEventListener("install", e => e.waitUntil(self.skipWaiting()));
+self.addEventListener("activate", e => e.waitUntil((async () => {
+  const names = await caches.keys();
+  await Promise.all(names.filter(n => n.startsWith("private-journal-")).map(n => caches.delete(n)));
+  await self.clients.claim();
+})()));
